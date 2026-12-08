@@ -163,21 +163,27 @@ cython_debug/
 .DS_Store
 
 
-# HERMES — resultados de evaluación (regenerables, pesados)
-src/results_current.json
-src/results_*.json
-src/ablation_*.json
+# PEITHO — raw classification results (large; not uploaded to GitHub)
+results/classification/raw/
 
-# HERMES — diagnósticos (regenerables, excepto summary)
-src/diagnostics_output/*
-!src/diagnostics_output/summary.md
-
-# Lock files de Excel
+# Excel lock files
 ~$*.xlsx
 **/~$*.xlsx
 
-# Sistema Windows
+# Windows system files
 Thumbs.db
 
-# LangGraph dev server state
+# Local LangGraph server cache (langgraph dev / Studio)
 .langgraph_api/
+
+# Data and outputs: deposited in Zenodo (restricted access), not in GitHub.
+# They contain tweet text from SemEval/TASS and human reasoning traces.
+results/
+src/peitho/Datasets/
+reasoning_evaluation/data/
+data/
+
+# Local secrets and scratch files
+.env
+*.tmp
+.ipynb_checkpoints/
