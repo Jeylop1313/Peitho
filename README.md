@@ -58,7 +58,32 @@ All three are the test partitions. For SemEval-2018 the emoji version of the tes
 
 No baselines were run on TweetEval.
 
-Peitho skipped 63 tweets in SemEval-2017, 3 in SemEval-2018 and 47 in TweetEval after repeated API failures. Full reports, including per-class metrics, confusion matrices, token usage and the reasoning traces of every correct and incorrect prediction, are in `results/classification/diagnostics_output_<dataset>/` (Peitho) and `results/classification/diagnostics_ablation_<dataset>/` (baselines).
+Peitho skipped 63 tweets in SemEval-2017, 3 in SemEval-2018 and 47 in TweetEval after repeated API failures. Full reports, including per-class metrics, confusion matrices, token usage and the reasoning traces of every correct and incorrect prediction, are written by `benchmarks.py` and `res_ablation.py` to `results/classification/`; that folder is not tracked by git. The predictions used in the article are deposited in Zenodo with restricted access. `classification_tables.py` computes the per-class recall and row-normalized confusion matrices of the article's appendix for the three conditions.
+### Reasoning evaluation (TASS 2019 PE, 40 comments, 40 participants; see Peitho-reasoning-eval for the Spanish pipeline)
+
+Similarity between Peitho's summarized SEC traces and the human traces written under the same protocol (cosine similarity, `paraphrase-multilingual-mpnet-base-v2`; comment as unit of analysis, n = 40; paired t-test; TOST equivalence with margin dz = ±0.5). Code: `reasoning_evaluation/`.
+
+| SEC | Peitho-Human | Human-Human | p |
+|---|---|---|---|
+| Relevance | 0.582 ± 0.082 | 0.574 ± 0.107 | 0.607 |
+| Implication | 0.551 ± 0.102 | 0.547 ± 0.119 | 0.789 |
+| Coping | 0.527 ± 0.097 | 0.531 ± 0.098 | 0.754 |
+| Normative | 0.488 ± 0.105 | 0.495 ± 0.123 | 0.681 |
+| **Global** | **0.537 ± 0.068** | **0.537 ± 0.085** | **0.985** |
+
+Global: t(39) = 0.019; equivalent within the margin (TOST p = 0.002; 90% CI of the difference [−0.018, 0.018]).
+
+Discriminative capacity of the metric (Peitho-Human vs Human-Human by correspondence level): equivalence appears only when traces share comment and SEC.
+
+| Level | Peitho-Human | Human-Human | p |
+|---|---|---|---|
+| 1. Same comment, same SEC | 0.537 | 0.537 | 0.985 |
+| 2. Same comment, different SEC | 0.498 | 0.474 | 0.021 |
+| 3. Different comment, same SEC | 0.380 | 0.420 | < 0.001 |
+| 4. Different comment, different SEC | 0.354 | 0.380 | < 0.001 |
+
+Taken together with the classification results, Peitho reasons as close to humans as humans do to each other, yet does not classify better than zero-shot or CoT on the same base model.
+
 
 ## Project Structure
 
@@ -86,8 +111,9 @@ src/
 │   ├── benchmarks.py                 # Metrics and error diagnostics for the full pipeline
 │   ├── ablation.py                   # Zero-shot and CoT baselines (no CPM pipeline)
 │   ├── res_ablation.py               # Metrics, error diagnostics and comparison for the baselines
-│   └── Datasets/                     # Test sets (see "Datasets" below)
-results/
+│   ├── classification_tables.py      # Per-class recall and confusion matrices (article appendix)
+│   └── Datasets/                     # Test sets, not tracked by git (see "Datasets" below)
+results/                                  # Not tracked by git
 └── classification/
     ├── raw/                              # Raw JSON outputs (not tracked by git)
     ├── diagnostics_output_semeval2017/   # Full-pipeline reports, one folder per dataset
@@ -95,11 +121,14 @@ results/
     ├── diagnostics_output_tweeteval/
     ├── diagnostics_ablation_semeval2017/ # Baseline reports (zero_shot/, cot/ and comparison.md)
     └── diagnostics_ablation_semeval2018/
+reasoning_evaluation/                     # Reasoning evaluation (see reasoning_evaluation/README.md)
 ```
 
 `batch_runner.py`, `benchmarks.py`, `ablation.py` and `res_ablation.py` each serve every dataset: the dataset is selected with the `DATASET` constant at the top of the file (default `semeval2017`), and everything that differs between datasets (input files, labels, metrics, convergence variant, output names) is in a `DATASET_CONFIG` table next to it.
 
 ## Datasets
+
+The dataset files are not included in the repository; download them from the official task pages and place them in `src/peitho/Datasets/`.
 
 | Dataset | Files in `src/peitho/Datasets/` |
 |---|---|
