@@ -2,7 +2,7 @@
   "$schema": "https://langgra.ph/schema.json",
   "dependencies": ["."],
   "graphs": {
-    "agent": "./src/enrichment_agent/Graph.py:graph"
+    "agent": "./src/peitho/Graph.py:graph"
   },
   "env": ".env"
 }
